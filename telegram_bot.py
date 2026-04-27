@@ -587,14 +587,21 @@ def _draft_label_for_session(session: Session) -> str:
 
 
 def _build_output_name(report: ReportData) -> str:
-    date = sanitize_filename_part(report.date.replace("/", "-"))
-    project = sanitize_filename_part(report.project_name)
-    reference = sanitize_filename_part(report.ref_no)
+    date = _truncate_filename_part(sanitize_filename_part(report.date.replace("/", "-")), 24)
+    project = _truncate_filename_part(sanitize_filename_part(report.project_name), 80)
+    reference = _truncate_filename_part(sanitize_filename_part(report.ref_no), 32)
     return f"jkr-doc-8-{date}-{project}-{reference}.pdf"
 
 
 def _build_output_path(workspace: Path, report: ReportData) -> Path:
     return workspace / _build_output_name(report)
+
+
+def _truncate_filename_part(value: str, max_length: int) -> str:
+    if len(value) <= max_length:
+        return value
+    truncated = value[:max_length].rstrip("-._")
+    return truncated or value[:max_length]
 
 
 def _report_payload_json(report: ReportData) -> str:

@@ -118,6 +118,25 @@ class TelegramBotCallbackTest(unittest.TestCase):
             path = _build_output_path(workspace, payload)
             self.assertEqual(path.suffix, ".pdf")
 
+    def test_build_output_path_truncates_long_filename_parts(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            workspace = Path(temp_dir)
+            payload = ReportData(
+                date="24/04/2026",
+                release_no="",
+                amend_no="",
+                project_name="LOREM IPSUM DOLOR SIT AMET CONSECTETUR ADIPISCING ELIT MAURIS NEC ACCUMSAN TURPIS IN TEMPOR SEM PROIN QUIS SAGITTIS ANTE NULLA PORTTITOR PLACERAT ELIT",
+                project_desc="DESC",
+                ref_no="12-1R3EF-1231D",
+                inspection_title="TITLE",
+                dwg_no="",
+                contr_name="KONTRAKTOR",
+                inspection_date="24/04/2026",
+            )
+            path = _build_output_path(workspace, payload)
+            self.assertEqual(path.suffix, ".pdf")
+            self.assertLess(len(path.name), 140)
+
     def test_delete_report_requires_confirmation_before_removal(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:
             root = Path(temp_dir)
