@@ -1,0 +1,7 @@
+.env
+__pycache__/
+*.pyc
+*.pyo
+.report_generator.py.swp
+data/
+runtime/
