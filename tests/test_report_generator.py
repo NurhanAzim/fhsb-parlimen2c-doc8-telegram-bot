@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import importlib
+import os
 import subprocess
 import tempfile
 import unittest
@@ -7,10 +9,40 @@ from pathlib import Path
 
 from PIL import Image, ImageChops
 
+import report_generator
 from report_generator import ReportData, render_report
 
 
 class ReportGeneratorTest(unittest.TestCase):
+    def test_font_sizes_can_be_overridden_via_environment(self) -> None:
+        previous = {
+            "JKR_DOC8_HEADER_FONT_SIZE": os.environ.get("JKR_DOC8_HEADER_FONT_SIZE"),
+            "JKR_DOC8_FIELD_FONT_SIZE": os.environ.get("JKR_DOC8_FIELD_FONT_SIZE"),
+            "JKR_DOC8_SMALL_FIELD_FONT_SIZE": os.environ.get("JKR_DOC8_SMALL_FIELD_FONT_SIZE"),
+            "JKR_DOC8_TABLE_FONT_SIZE": os.environ.get("JKR_DOC8_TABLE_FONT_SIZE"),
+            "JKR_DOC8_LINE_SPACING": os.environ.get("JKR_DOC8_LINE_SPACING"),
+        }
+        os.environ["JKR_DOC8_HEADER_FONT_SIZE"] = "21"
+        os.environ["JKR_DOC8_FIELD_FONT_SIZE"] = "22"
+        os.environ["JKR_DOC8_SMALL_FIELD_FONT_SIZE"] = "23"
+        os.environ["JKR_DOC8_TABLE_FONT_SIZE"] = "24"
+        os.environ["JKR_DOC8_LINE_SPACING"] = "9"
+
+        try:
+            reloaded = importlib.reload(report_generator)
+            self.assertEqual(reloaded.HEADER_FONT_SIZE, 21)
+            self.assertEqual(reloaded.FIELD_FONT_SIZE, 22)
+            self.assertEqual(reloaded.SMALL_FIELD_FONT_SIZE, 23)
+            self.assertEqual(reloaded.TABLE_FONT_SIZE, 24)
+            self.assertEqual(reloaded.LINE_SPACING, 9)
+        finally:
+            for key, value in previous.items():
+                if value is None:
+                    os.environ.pop(key, None)
+                else:
+                    os.environ[key] = value
+            importlib.reload(report_generator)
+
     def test_render_report_changes_expected_regions(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:
             temp_path = Path(temp_dir)

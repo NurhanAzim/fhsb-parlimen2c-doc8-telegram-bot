@@ -50,6 +50,11 @@ python3 -m pip install -r requirements.txt
 - Optional: `RETENTION_PERIOD_DAYS`
 - Optional: `ARCHIVED_REPORT_RETENTION_DAYS`
 - Optional: `AUTO_ARCHIVE_ACTIVE_REPORT_DAYS`
+- Optional: `JKR_DOC8_HEADER_FONT_SIZE`
+- Optional: `JKR_DOC8_FIELD_FONT_SIZE`
+- Optional: `JKR_DOC8_SMALL_FIELD_FONT_SIZE`
+- Optional: `JKR_DOC8_TABLE_FONT_SIZE`
+- Optional: `JKR_DOC8_LINE_SPACING`
 
 4. Jalankan bot:
 
@@ -95,6 +100,19 @@ python3 telegram_bot.py
 
 ```bash
 docker compose up -d --build
+```
+
+Selepas perubahan kod atau `.env`, restart servis supaya proses bot memuat semula tetapan:
+
+```bash
+docker compose up -d
+```
+
+Jika perubahan font tidak berkesan dalam container tetapi berkesan bila menjalankan `python3 telegram_bot.py` secara terus, rebuild image dan recreate container supaya pakej font dalam `Dockerfile` dipasang:
+
+```bash
+docker compose build --no-cache
+docker compose up -d --force-recreate
 ```
 
 Staging:

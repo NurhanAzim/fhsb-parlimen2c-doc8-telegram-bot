@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import tempfile
 from dataclasses import asdict, dataclass, field
@@ -20,11 +21,11 @@ FONT_CANDIDATES = [
     "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
 ]
 TEXT_FILL = "black"
-LINE_SPACING = 12
-HEADER_FONT_SIZE = 15
-FIELD_FONT_SIZE = 15
-SMALL_FIELD_FONT_SIZE = 15
-TABLE_FONT_SIZE = 15
+LINE_SPACING = int(os.getenv("JKR_DOC8_LINE_SPACING", "12"))
+HEADER_FONT_SIZE = int(os.getenv("JKR_DOC8_HEADER_FONT_SIZE", "15"))
+FIELD_FONT_SIZE = int(os.getenv("JKR_DOC8_FIELD_FONT_SIZE", "15"))
+SMALL_FIELD_FONT_SIZE = int(os.getenv("JKR_DOC8_SMALL_FIELD_FONT_SIZE", "15"))
+TABLE_FONT_SIZE = int(os.getenv("JKR_DOC8_TABLE_FONT_SIZE", "15"))
 
 
 @dataclass(slots=True)
@@ -152,7 +153,7 @@ def _render_page_1(image: Image.Image, report: ReportData) -> None:
         report.inspection_title,
         font_size=TABLE_FONT_SIZE,
         box=(198, 840, 760, 1166),
-        line_spacing=8,
+        line_spacing=LINE_SPACING,
         max_lines=10,
     )
 
@@ -162,7 +163,7 @@ def _render_page_1(image: Image.Image, report: ReportData) -> None:
         report.dwg_no,
         font_size=TABLE_FONT_SIZE,
         box=(782, 840, 1082, 1166),
-        line_spacing=8,
+        line_spacing=LINE_SPACING,
         max_lines=10,
     )
 
