@@ -3,7 +3,9 @@ from __future__ import annotations
 import json
 import logging
 import os
+import signal
 import time
+import traceback
 from dataclasses import asdict
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -11,6 +13,7 @@ from pathlib import Path
 import requests
 
 from bot_state import Session
+from control_interface import ControlInterface
 from draft_store import DraftStore
 from nextcloud_client import NextcloudClient, sanitize_filename_part
 from report_generator import ReportData, render_report
@@ -58,6 +61,8 @@ ENV_PATH = Path(".env")
 TEMPLATE_PATH = Path("parlimen2c-doc8-template.pdf")
 ARCHIVED_REPORT_RETENTION_DAYS_DEFAULT = 30
 AUTO_ARCHIVE_ACTIVE_REPORT_DAYS_DEFAULT = 0
+
+SEED_PEOPLE: list[tuple[str, str]] = []
 
 __all__ = [
     "ARCHIVED_CALLBACK_PREFIX",
@@ -158,6 +163,22 @@ def main() -> None:
     client = TelegramBotClient(token)
     client.set_my_commands()
 
+    interface = ControlInterface(
+        db_path=db_path,
+        drafts_dir=drafts_dir,
+        token=os.getenv("MANAGEMENT_TOKEN", "").strip(),
+        seed_people=SEED_PEOPLE,
+        port=int(os.getenv("MGMT_PORT", "8080")),
+        quota_fn=lambda: nextcloud.get_quota(),
+    )
+    interface.start()
+
+    def _handle_sigterm(*_args: object) -> None:
+        interface.stop()
+        raise SystemExit("Received SIGTERM")
+
+    signal.signal(signal.SIGTERM, _handle_sigterm)
+
     _run_housekeeping(store, nextcloud, retention_days, archived_report_retention_days, auto_archive_active_report_days)
     next_housekeeping_at = time.monotonic() + HOUSEKEEPING_INTERVAL_SECONDS
     sessions: dict[int, Session] = {}
@@ -183,7 +204,8 @@ def main() -> None:
                 )
         except KeyboardInterrupt:
             raise
-        except Exception:
+        except Exception as exc:
+            interface.record_error(exc, traceback.format_exc())
             LOGGER.exception("Polling loop failed; retrying shortly.")
             time.sleep(3)
 

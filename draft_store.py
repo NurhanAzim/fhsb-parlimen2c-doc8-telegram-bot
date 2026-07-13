@@ -149,6 +149,23 @@ SCHEMA_MIGRATIONS: list[tuple[str, str]] = [
         ON report_assets(report_id);
         """,
     ),
+    (
+        "004_people",
+        """
+        CREATE TABLE IF NOT EXISTS people (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            name TEXT NOT NULL,
+            role TEXT NOT NULL DEFAULT '',
+            kind TEXT NOT NULL
+        );
+        """,
+    ),
+    (
+        "005_people_active",
+        """
+        ALTER TABLE people ADD COLUMN active INTEGER NOT NULL DEFAULT 1;
+        """,
+    ),
 ]
 
 
