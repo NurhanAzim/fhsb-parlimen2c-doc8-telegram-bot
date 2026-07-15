@@ -20,6 +20,15 @@ BOT_COMMANDS = [
     {"command": "help", "description": "Tunjuk panduan ringkas"},
 ]
 
+AUTHOR_OPTIONS: list[tuple[str, str]] = [
+    ("MUHAMMAD ADAM BIN JAFFRY", "DEVOPS ENGINEER"),
+    ("DZAHIRUDDIN BIN DZULKIFLEE", "ASSOCIATE ENGINEER"),
+    ("SYAMSUL RIZAL BIN BAKRI", "SENIOR ENGINEER"),
+    ("ZAILAH BINTI BUANG", "PROJECT EXECUTIVE"),
+    ("AHMAD FARHAN", "PROJECT ENGINEER"),
+    ("KHAIRUL ANUAR JOHARI", "TECHNICAL DIRECTOR"),
+]
+
 
 @dataclass(frozen=True, slots=True)
 class FieldSpec:

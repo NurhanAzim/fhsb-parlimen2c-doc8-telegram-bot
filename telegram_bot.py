@@ -29,6 +29,7 @@ from telegram_flow import (
 )
 from telegram_ui import (
     ARCHIVED_CALLBACK_PREFIX,
+    AUTHOR_OPTIONS,
     BOT_COMMANDS,
     DRAFT_CALLBACK_PREFIX,
     FIELD_LABELS,
@@ -62,7 +63,7 @@ TEMPLATE_PATH = Path("parlimen2c-doc8-template.pdf")
 ARCHIVED_REPORT_RETENTION_DAYS_DEFAULT = 30
 AUTO_ARCHIVE_ACTIVE_REPORT_DAYS_DEFAULT = 0
 
-SEED_PEOPLE: list[tuple[str, str]] = []
+SEED_PEOPLE: list[tuple[str, str]] = list(AUTHOR_OPTIONS)
 
 __all__ = [
     "ARCHIVED_CALLBACK_PREFIX",
